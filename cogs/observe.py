@@ -154,6 +154,11 @@ class Observation(commands.Cog):
         async def on_submit(self, interaction: discord.Interaction):
             try:
                 await interaction.response.defer(thinking=True, ephemeral=True)
+                roblox_username = self.user.value.strip()
+                roblox_id = getUserId(roblox_username)
+                if roblox_id == None:
+                    await interaction.followup.send(f"No Roblox user `{roblox_username}` was found", ephemeral=True)
+                    return
                 loading = await interaction.followup.send(f"<a:loading:1424337544891338784> Uploading evidence...")
                 observation_type = self.observation_type.component.values[0]
                 evidences = []
@@ -163,11 +168,6 @@ class Observation(commands.Cog):
                         link = link["data"]["url"]
                         evidences.append(link)
                 await loading.edit(content=f"<a:loading:1424337544891338784> Getting user IDs...")
-                roblox_username = self.user.value.strip()
-                roblox_id = getUserId(roblox_username)
-                if roblox_id == None:
-                    await interaction.followup.send(f"No Roblox user `${roblox_username}` was found", ephemeral=True)
-                    return
                 response = await robloxToDiscord(rover_token, server_id, roblox_id)
                 discord_id = response['discordUsers'][0]['user']['id']
 
@@ -186,7 +186,7 @@ class Observation(commands.Cog):
                 user_rank = getRankInGroup(roblox_id)
                 fc_task_id = await freedcamp.getId(roblox_username, correctRankId(user_rank))
                 if fc_task_id == None:
-                    await interaction.followup.send(f"No task for user `${roblox_username}` was found", ephemeral=True)
+                    await interaction.followup.send(f"No task for user `{roblox_username}` was found", ephemeral=True)
                     return
 
                 def determineEmbedColor(observation_type):
