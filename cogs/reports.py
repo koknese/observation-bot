@@ -6,6 +6,7 @@ from datetime import datetime
 from dotenv import load_dotenv
 from typing import Literal  
 from misc.rover import discordToRoblox
+from misc.riskapi import RiskAPI
 import os
 import time 
 import pprint
@@ -15,6 +16,8 @@ import aiohttp
 
 intents = discord.Intents.all()
 intents.members = True
+
+riskapi = RiskAPI(herokuapp_token)
 
 load_dotenv()
 server_id = os.getenv('SERVER_ID')
@@ -47,26 +50,6 @@ def getUserId(username):
     print(f"getUserId :: Fetched user ID of username {username} -> {userId}")
     return userId
 
-async def postBan(user, reason, logsLink, expiresIn, bannedBy):
-    url = f"https://staff.riskuniversalis.org/api/bans/post-ban-proxy/{bannedBy}"
-    headers = {
-        'Cookie': f"sessionToken={herokuapp_token}"
-    }
-    # {user: "123123sad", reason: "s", logsLink: "s", expiresIn: 1762902579, appealable: true}
-    payload = {
-        "user": user,
-        "reason": reason,
-        "logsLink": logsLink,
-        "expiresIn": expiresIn,
-        "appealable": True
-    }
-    async with aiohttp.ClientSession() as session:
-        async with session.post(url, data=payload, headers=headers) as response:
-            __import__('pprint').pprint(response.status)
-            res = await response.json()
-            __import__('pprint').pprint(res)
-            return response.status
-
 
 class Reasonmodal(discord.ui.Modal, title='Reason'):
     def __init__(self, message, user, length):
@@ -78,9 +61,9 @@ class Reasonmodal(discord.ui.Modal, title='Reason'):
     body = ui.TextInput(label='Reason', placeholder="Griefing, nation ruining, powerplay, godplay, abusing !staffGodRolls", style=discord.TextStyle.long)
     async def on_submit(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)
-        roblox_username = await discordToRoblox(rover_token, 252552812427214849, interaction.user.id)
+        roblox_username = await discordToRoblox(rover_token, server_id, interaction.user.id)
         unix_timestamp = int(time.time()) # horrible but works
-        ban = await postBan(self.user, self.body.value, f"https://discord.com/channels/252552812427214849/{interaction.channel.id}/{self.message.id}", unix_timestamp + self.length, roblox_username["cachedUsername"])
+        ban = await riskapi.postBan(self.user, self.body.value, f"https://discord.com/channels/{server_id}/{interaction.channel.id}/{self.message.id}", unix_timestamp + self.length, roblox_username["cachedUsername"])
         __import__('pprint').pprint(ban)
         if ban == 201:
             banlogs = interaction.client.get_channel(banishment_logs)

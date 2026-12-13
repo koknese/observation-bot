@@ -7,6 +7,7 @@ import os
 import time
 import pprint
 from misc.rover import discordToRoblox
+from misc.riskapi import RiskAPI
 from discord import app_commands, Embed, ui
 from discord.utils import get
 from discord.ext import commands
@@ -24,6 +25,8 @@ senior_mod = int(os.getenv("SM_ROLE"))
 admin = int(os.getenv("OBS_ROLE"))
 herokuapp_token = os.getenv("HEROKUAPP_TOKEN")
 banishment_logs = int(os.getenv("BANISHMENT_LOGS"))
+
+riskapi = RiskAPI(herokuapp_token)
 
 def getHeadshot(userId):
     userRawHeadshot = f"https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds={userId}&format=png&size=352x352"
@@ -56,49 +59,6 @@ def getGreeting(time):
     else:
         return "Good Night"
 
-async def postBan(user, reason, logsLink, expiresIn, bannedBy):
-    url = f"https://staff.riskuniversalis.org/api/bans/post-ban-proxy/{bannedBy}"
-    headers = {
-        'Cookie': f"sessionToken={herokuapp_token}"
-    }
-    payload = {
-        "user": user,
-        "reason": reason,
-        "logsLink": logsLink,
-        "expiresIn": expiresIn,
-        "appealable": True
-    }
-
-    async with aiohttp.ClientSession() as session:
-        async with session.post(url, data=payload, headers=headers) as response:
-            __import__('pprint').pprint(response.status)
-            res = await response.json()
-            __import__('pprint').pprint(res)
-            return response.status
-
-async def deleteBan(user):
-    url = f"https://staff.riskuniversalis.org/api/bans/delete-ban/{user}"
-    headers = {
-        'Cookie': f"sessionToken={herokuapp_token}"
-    }
-    async with aiohttp.ClientSession() as session:
-        async with session.delete(url, headers=headers) as response:
-            __import__('pprint').pprint(response.status)
-            res = await response.json()
-            __import__('pprint').pprint(res)
-            return response.status
-
-async def getBanHistory(user):
-    url = f"https://staff.riskuniversalis.org/api/bans/get-ban-history/{user}"
-    headers = {
-        'Cookie': f"sessionToken={herokuapp_token}"
-    }
-    async with aiohttp.ClientSession() as session:
-        async with session.get(url, headers=headers) as response:
-            __import__('pprint').pprint(response.status)
-            res = await response.json()
-            __import__('pprint').pprint(res)
-            return res
 
 async def getPlaytime(user):
     url = f"https://staff.riskuniversalis.org/api/playtime/get-playtime-user/{user}?days=30"
@@ -128,7 +88,7 @@ class Ban(discord.ui.Modal, title='Banning a player'):
             await interaction.response.send_message("<:failure:1471929876427706398> **Malformed length!** Valid lengths: `7d` (or any other number) or `Permanent`", ephemeral=True)
             return
     
-        ban = await postBan(self.user.value, self.reason.value, "<Issued via Jarvis>", finalLength ,self.roblox_username) 
+        ban = await riskapi.postBan(self.user.value, self.reason.value, "<Issued via Jarvis>", finalLength ,self.roblox_username) 
         if ban == 201:
             banlogs = interaction.client.get_channel(banishment_logs)
             await banlogs.send(f"{self.user}\n**Banned by**: {self.roblox_username} (<@{interaction.user.id}>)\n**Length**: until <t:{finalLength}:f>\n**Reason**: {self.reason.value}")
@@ -145,7 +105,7 @@ class Unban(discord.ui.Modal, title='Unbanning a player'):
     user = ui.TextInput(label='User to unban', placeholder="nuumnuum", style=discord.TextStyle.short)
     
     async def on_submit(self, interaction: discord.Interaction):
-        ban = await deleteBan(self.user.value)
+        ban = await riskapi.deleteBan(self.user.value)
         __import__('pprint').pprint(f"{interaction.user} attempts to ban {self.user.value}")
         if ban == 201:
             await interaction.response.send_message("<:success:1471929874867421318> **Unbanned!**")
@@ -159,7 +119,7 @@ class History(discord.ui.Modal, title='Viewing the ban history of a player'):
     user = ui.TextInput(label='User to check', placeholder="nuumnuum", style=discord.TextStyle.short)
     
     async def on_submit(self, interaction: discord.Interaction):
-        hist = await getBanHistory(self.user.value)
+        hist = await riskapi.getBanHistory(self.user.value)
         await interaction.response.defer(thinking=True)
         embed = discord.Embed(title=f"{self.user.value} ban record",
                               colour=0x00b0f4)
@@ -185,7 +145,7 @@ class Actions(ui.ActionRow):
 
     @ui.button(label='Ban a player', style=discord.ButtonStyle.red, emoji="<:banUser:1471189951516250243>")
     async def banPlayer(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
-        rover_data = await discordToRoblox(rover_token, 252552812427214849, interaction.user.id)
+        rover_data = await discordToRoblox(rover_token, server_id, interaction.user.id)
         await interaction.response.send_modal(Ban(rover_data["cachedUsername"]))
 
     @ui.button(label='Unban a player', style=discord.ButtonStyle.primary, emoji="<:unbanUser:1471211707190870311>")
@@ -230,7 +190,7 @@ class Jarvis(commands.Cog):
             return   
         await interaction.response.defer(ephemeral=True)
         initmsg = await interaction.followup.send(content="Logging in...")
-        rover_data = await discordToRoblox(rover_token, 252552812427214849, interaction.user.id)
+        rover_data = await discordToRoblox(rover_token, server_id, interaction.user.id)
         await initmsg.edit(content="", 
                            view=Welcome(
                                roblox_user=rover_data["cachedUsername"],
