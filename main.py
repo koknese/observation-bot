@@ -66,13 +66,13 @@ async def on_ready():
 
     cogs = {
         "cogs.observe": "Observations",
-        "cogs.backup": "Backup",
+        # "cogs.backup": "Backup",
         "cogs.modassistance": "Mod assistance",
         "cogs.reports": "Reports",
         # "cogs.staffwarn": "Staff warns", nophono uses this
         "cogs.inactivity": "Inactivity",
         # "cogs.rolemanipulation": "Role manipulations", broken
-        "cogs.petition": "Petitions",
+        # "cogs.petition": "Petitions",
         "cogs.jarvis": "Jarvis",
         "cogs.tickets": "Tickets"
     }
