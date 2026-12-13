@@ -5,7 +5,7 @@ from discord.ext import commands
 from datetime import datetime
 from dotenv import load_dotenv
 from typing import Literal  
-from misc.rover import discordToRoblox
+from misc.rover import Rover
 from misc.riskapi import RiskAPI
 import os
 import time 
@@ -17,7 +17,6 @@ import aiohttp
 intents = discord.Intents.all()
 intents.members = True
 
-riskapi = RiskAPI(herokuapp_token)
 
 load_dotenv()
 server_id = os.getenv('SERVER_ID')
@@ -28,6 +27,9 @@ banishment_logs = int(os.getenv("BANISHMENT_LOGS"))
 admin = int(os.getenv("OBS_ROLE"))
 senior_mod = int(os.getenv("SM_ROLE"))
 reports_channel = int(os.getenv("REPORTS_CHANNEL"))
+
+riskapi = RiskAPI(herokuapp_token)
+rover = Rover(rover_token, server_id)
 
 client = Client(roblosecurity)
 bot = commands.Bot(command_prefix="sudo ", intents=intents)
@@ -61,7 +63,7 @@ class Reasonmodal(discord.ui.Modal, title='Reason'):
     body = ui.TextInput(label='Reason', placeholder="Griefing, nation ruining, powerplay, godplay, abusing !staffGodRolls", style=discord.TextStyle.long)
     async def on_submit(self, interaction: discord.Interaction):
         await interaction.response.defer(ephemeral=True)
-        roblox_username = await discordToRoblox(rover_token, server_id, interaction.user.id)
+        roblox_username = await rover.discordToRoblox(interaction.user.id)
         unix_timestamp = int(time.time()) # horrible but works
         ban = await riskapi.postBan(self.user, self.body.value, f"https://discord.com/channels/{server_id}/{interaction.channel.id}/{self.message.id}", unix_timestamp + self.length, roblox_username["cachedUsername"])
         __import__('pprint').pprint(ban)

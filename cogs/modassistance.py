@@ -3,7 +3,7 @@ import io
 import chat_exporter
 import requests
 import sqlite3
-from misc.rover import discordToRoblox
+from misc.rover import Rover
 from discord import app_commands, Embed, ui
 from discord.utils import get
 from discord.ext import commands
@@ -24,6 +24,9 @@ assistance_channel = int(os.getenv('ASSISTANCE_CHANNEL'))
 assistance_channel_logs = int(os.getenv('ASSISTANCE_CHANNEL_LOGS'))
 rover_token = os.getenv('ROVER_KEY')
 game_staff_role = os.getenv("GS_ROLE")
+
+rover = Rover(rover_token, server_id)
+
 # converts username to user headshot
 def getHeadshot(userId):
     userRawHeadshot = f"https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds={userId}&format=png&size=352x352"
@@ -48,7 +51,7 @@ class Assistance(commands.Cog):
     )
     @app_commands.guilds(discord.Object(id=server_id))
     async def assistance(self, interaction:discord.Interaction, urgency:Literal["Low","Medium", "High"], description:str, server_era: str, image: discord.Attachment = None):
-        roverResponse = discordToRoblox(rover_token, server_id, interaction.user.id)
+        roverResponse = rover.discordToRoblox(interaction.user.id)
         response_data = await roverResponse 
         userIdRover = response_data["robloxId"]
         usernameRover = response_data["cachedUsername"]

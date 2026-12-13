@@ -1,4 +1,4 @@
-from misc.rover import robloxToDiscord, discordToRoblox
+from misc.rover import Rover
 from misc.paginator import Pagination
 from discord import app_commands, ui
 from discord.utils import get
@@ -25,6 +25,8 @@ fc_secret = os.getenv('API_SECRET')
 rover_token = os.getenv('ROVER_KEY')
 fc_api_key = os.getenv('API_KEY')
 inactivity_channel = int(os.getenv("INACTIVITY_CHANNEL"))
+
+rover = Rover(rover_token, server_id)
 
 mod_id = os.getenv('MOD_ID')
 sm_id = os.getenv('SM_ID')
@@ -147,7 +149,7 @@ class Inactivity(commands.Cog):
     async def inactivity(self, interaction:discord.Interaction, start_date: str, end_date:str, reason:str):
         await interaction.response.defer(ephemeral=True)
         channel = interaction.client.get_channel(inactivity_channel)
-        roverResponse = discordToRoblox(rover_token, server_id, interaction.user.id)
+        roverResponse = rover.discordToRoblox(interaction.user.id)
         response_data = await roverResponse 
         usernameRover = response_data["cachedUsername"]
         userIdRover = response_data["robloxId"]

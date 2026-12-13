@@ -1,4 +1,4 @@
-from misc.rover import robloxToDiscord
+from misc.rover import Rover
 from misc.imgbb import upload
 from misc.paginator import Pagination
 from misc.freedcamp import Freedcamp
@@ -42,6 +42,7 @@ tm_id = os.getenv('TM_ID')
 observation_access = int(os.getenv('OBS_ROLE'))
 stats_access = int(os.getenv('HA_ROLE'))
 
+rover = Rover(rover_token, server_id)
 freedcamp = Freedcamp(fc_api_key, fc_secret)
 
 bot = commands.Bot(command_prefix="sudo ", intents=intents)
@@ -168,7 +169,7 @@ class Observation(commands.Cog):
                         link = link["data"]["url"]
                         evidences.append(link)
                 await loading.edit(content=f"<a:loading:1424337544891338784> Getting user IDs...")
-                response = await robloxToDiscord(rover_token, server_id, roblox_id)
+                response = await rover.robloxToDiscord(roblox_id)
                 discord_id = response['discordUsers'][0]['user']['id']
 
                 def correctRankId(chosenRank):

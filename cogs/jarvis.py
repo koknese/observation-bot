@@ -6,7 +6,7 @@ import datetime
 import os
 import time
 import pprint
-from misc.rover import discordToRoblox
+from misc.rover import Rover
 from misc.riskapi import RiskAPI
 from discord import app_commands, Embed, ui
 from discord.utils import get
@@ -26,6 +26,7 @@ admin = int(os.getenv("OBS_ROLE"))
 herokuapp_token = os.getenv("HEROKUAPP_TOKEN")
 banishment_logs = int(os.getenv("BANISHMENT_LOGS"))
 
+rover = Rover(rover_token, server_id)
 riskapi = RiskAPI(herokuapp_token)
 
 def getHeadshot(userId):
@@ -145,7 +146,7 @@ class Actions(ui.ActionRow):
 
     @ui.button(label='Ban a player', style=discord.ButtonStyle.red, emoji="<:banUser:1471189951516250243>")
     async def banPlayer(self, interaction: discord.Interaction, button: discord.ui.Button) -> None:
-        rover_data = await discordToRoblox(rover_token, server_id, interaction.user.id)
+        rover_data = await rover.discordToRoblox(interaction.user.id)
         await interaction.response.send_modal(Ban(rover_data["cachedUsername"]))
 
     @ui.button(label='Unban a player', style=discord.ButtonStyle.primary, emoji="<:unbanUser:1471211707190870311>")
@@ -190,7 +191,7 @@ class Jarvis(commands.Cog):
             return   
         await interaction.response.defer(ephemeral=True)
         initmsg = await interaction.followup.send(content="Logging in...")
-        rover_data = await discordToRoblox(rover_token, server_id, interaction.user.id)
+        rover_data = await rover.discordToRoblox(interaction.user.id)
         await initmsg.edit(content="", 
                            view=Welcome(
                                roblox_user=rover_data["cachedUsername"],

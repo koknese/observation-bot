@@ -74,7 +74,7 @@ async def on_ready():
         # "cogs.rolemanipulation": "Role manipulations", broken
         # "cogs.petition": "Petitions",
         "cogs.jarvis": "Jarvis",
-        "cogs.tickets": "Tickets"
+        #"cogs.tickets": "Tickets"
     }
     for cog,name in cogs.items():
         await bot.load_extension(cog)
