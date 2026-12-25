@@ -24,6 +24,7 @@ assistance_channel = int(os.getenv('ASSISTANCE_CHANNEL'))
 assistance_channel_logs = int(os.getenv('ASSISTANCE_CHANNEL_LOGS'))
 rover_token = os.getenv('ROVER_KEY')
 game_staff_role = os.getenv("GS_ROLE")
+on_duty = os.getenv("ON_DUTY_ROLE")
 
 rover = Rover(rover_token, server_id)
 
@@ -86,7 +87,7 @@ class Assistance(commands.Cog):
 
         message = await assistance_channel_parsed.send(embed=embed)
         thread = await message.create_thread(name=f"{urgency} :: {usernameRover}", auto_archive_duration=60)
-        await thread.send(content=f"<@{interaction.user.id}> :: <@&1030362803757924452>\nRemember to run /close-ticket upon completion!")
+        await thread.send(content=f"<@{interaction.user.id}> :: <@&{on_duty}>\nRemember to run /close-ticket upon completion!")
         await interaction.followup.send("Sent!", ephemeral=True)
 
     @app_commands.command(
